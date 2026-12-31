@@ -27,8 +27,46 @@ export function ContactForm() {
     setStatus("submitting");
 
     try {
-      // Simulate form submission delay
-      await new Promise((resolve) => setTimeout(resolve, 1200));
+      const apiRes = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const apiData = (await apiRes.json()) as {
+        ok?: boolean;
+        useClientFallback?: boolean;
+      };
+
+      if (!apiRes.ok || !apiData.ok) {
+        setStatus("error");
+        return;
+      }
+
+      if (apiData.useClientFallback) {
+        const directRes = await fetch("https://formsubmit.co/ajax/vishnuvonteddu@gmail.com", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            message: formData.message.trim(),
+            _subject: `Portfolio Contact from ${formData.name.trim()}`,
+            _replyto: formData.email.trim(),
+            _template: "table",
+            _captcha: "false",
+          }),
+        });
+
+        if (!directRes.ok) {
+          setStatus("error");
+          return;
+        }
+      }
+
       setStatus("success");
       setFormData({ name: "", email: "", message: "" });
     } catch {

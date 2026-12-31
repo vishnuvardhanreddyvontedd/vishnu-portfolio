@@ -67,7 +67,8 @@ export function CinematicHero() {
         }}
       >
         <span className="cine-bg-word">VISHNU</span>
-        <span className="cine-bg-word cine-bg-word-outline">REDDY</span>
+        <span className="cine-bg-word cine-bg-word-outline">VARDHAN</span>
+        <span className="cine-bg-word">REDDY</span>
       </div>
 
       {/* Depth Layer 3: Sharp Focal Portrait (Overlapping the Background Type) */}

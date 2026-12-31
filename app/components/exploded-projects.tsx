@@ -22,7 +22,7 @@ export function ExplodedProjectsVault() {
             onClick={() => setExploded((prev) => !prev)}
             aria-expanded={exploded}
           >
-            {exploded ? "Collapse Vault" : "Explode Projects"}
+            {exploded ? "Collapse Projects" : "Explore Projects"}
           </button>
           <Link className="text-link" href="/projects">
             Full architecture view <ArrowUpRight />
@@ -45,7 +45,7 @@ export function ExplodedProjectsVault() {
             <div className="vault-core">
               <div className="vault-core-top">
                 <span className="vault-tag">VAULT · 0{projects.length} MODULES</span>
-                <span className="vault-pulse-pill">Click to explode</span>
+                <span className="vault-pulse-pill">Click to explore</span>
               </div>
 
               <div className="vault-core-center">
@@ -56,7 +56,7 @@ export function ExplodedProjectsVault() {
               </div>
 
               <div className="vault-core-bottom">
-                <span>Tap box to fan out live links &amp; repositories</span>
+                <span>Tap box to explore live links &amp; repositories</span>
                 <ArrowUpRight />
               </div>
             </div>

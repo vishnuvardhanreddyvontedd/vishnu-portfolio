@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import AnimatedFavicon from "./components/AnimatedFavicon";
 import { Footer } from "./components/footer";
 import { Header } from "./components/header";
 import "./globals.css";
@@ -24,6 +25,10 @@ export const metadata: Metadata = {
     "Portfolio of Vishnu Vardhan Reddy, a full stack developer building production web and mobile products with Next.js, React, Flutter, Firebase, and Supabase.",
   keywords: ["Vishnu Vardhan Reddy", "Full Stack Developer", "Next.js Developer", "Flutter Developer", "React Developer"],
   authors: [{ name: "Vishnu Vardhan Reddy" }],
+  icons: {
+    icon: "/v3r-logo.png",
+    apple: "/v3r-logo.png",
+  },
   openGraph: {
     title: "Vishnu Vardhan Reddy | Full Stack Developer",
     description: "Full stack developer building reliable, human-centered web and mobile products.",
@@ -55,6 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
+        <AnimatedFavicon />
         <Header />
         <main>{children}</main>
         <Footer />
