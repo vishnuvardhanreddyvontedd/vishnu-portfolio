@@ -313,31 +313,32 @@ export function Terminal() {
           gap: "8px"
         }}
       >
-        <div 
-          className="terminal-input-row" 
-          style={{ 
-            display: "flex", 
-            alignItems: "center", 
-            gap: "8px", 
-            padding: "8px 12px", 
-            background: "#17171c", 
-            borderRadius: "6px", 
-            border: "1px solid #282830"
+        <div
+          className="terminal-input-row"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            padding: "8px 12px",
+            background: "#17171c",
+            borderRadius: "6px",
+            border: "1px solid #282830",
+            minWidth: 0,
+            maxWidth: "100%",
           }}
         >
-          <span className="terminal-prompt" style={{ whiteSpace: "nowrap" }}>
+          <span className="terminal-prompt" style={{ flexShrink: 0 }}>
             guest<span style={{ color: "#4ade80" }}>@vishnu:~$</span>
           </span>
           <input
             ref={inputRef}
             type="text"
             className="terminal-input"
-            style={{ caretColor: "#4ade80" }}
+            style={{ caretColor: "#4ade80", minWidth: 0, width: "100%", flex: "1 1 0%" }}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type 'help' or select a query below..."
-            autoFocus
+            placeholder="Type 'help'..."
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
