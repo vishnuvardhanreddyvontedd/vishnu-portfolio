@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const subject = `Portfolio Inquiry from ${name}`;
+    const subject = `New Portfolio Message from ${name}`;
     const textBody = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
 
     // Option 1: Resend API (recommended on Vercel)
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: process.env.RESEND_FROM_EMAIL?.trim() || "Portfolio <onboarding@resend.dev>",
+          from: process.env.RESEND_FROM_EMAIL?.trim() || "Portfolio Contact <onboarding@resend.dev>",
           to: [RECIPIENT_EMAIL],
           reply_to: email,
           subject,
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       });
 
       await transporter.sendMail({
-        from: `"${name} via Portfolio" <${gmailUser}>`,
+        from: `"Portfolio Contact Form" <${gmailUser}>`,
         to: RECIPIENT_EMAIL,
         replyTo: email,
         subject,
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
           email,
           message,
           subject,
-          from_name: `${name} (Portfolio)`,
+          from_name: "Portfolio Contact Form",
           replyto: email,
         }),
       });

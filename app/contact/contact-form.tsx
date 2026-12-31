@@ -48,6 +48,41 @@ export function ContactForm() {
     setStatusMessage("");
 
     try {
+      const directWeb3FormsKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
+      const submitViaWeb3Forms = async (accessKey: string) => {
+        const senderName = formData.name.trim();
+        const senderEmail = formData.email.trim();
+        const payload = new FormData();
+        payload.append("access_key", accessKey);
+        payload.append("name", senderName);
+        payload.append("email", senderEmail);
+        payload.append("message", formData.message.trim());
+        payload.append("subject", `New Portfolio Message from ${senderName}`);
+        payload.append("from_name", "Portfolio Contact Form");
+        payload.append("replyto", senderEmail);
+
+        const web3ClientRes = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          body: payload,
+        });
+
+        const web3ClientData = (await web3ClientRes.json().catch(() => null)) as
+          | { success?: boolean; message?: string }
+          | null;
+
+        return { ok: web3ClientRes.ok && Boolean(web3ClientData?.success), message: web3ClientData?.message };
+      };
+
+      // Direct single-hop Web3Forms submission skips server round-trip for faster delivery
+      if (directWeb3FormsKey) {
+        const directResult = await submitViaWeb3Forms(directWeb3FormsKey);
+        if (directResult.ok) {
+          setStatus("success");
+          setFormData({ name: "", email: "", message: "" });
+          return;
+        }
+      }
+
       const apiRes = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -63,32 +98,15 @@ export function ContactForm() {
       };
 
       if (apiRes.ok && apiData.ok && apiData.useWeb3FormsClient && apiData.accessKey) {
-        const payload = new FormData();
-        payload.append("access_key", apiData.accessKey);
-        payload.append("name", formData.name.trim());
-        payload.append("email", formData.email.trim());
-        payload.append("message", formData.message.trim());
-        payload.append("subject", `Portfolio Inquiry from ${formData.name.trim()}`);
-        payload.append("from_name", `${formData.name.trim()} (Portfolio)`);
-        payload.append("replyto", formData.email.trim());
-
-        const web3ClientRes = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          body: payload,
-        });
-
-        const web3ClientData = (await web3ClientRes.json().catch(() => null)) as
-          | { success?: boolean; message?: string }
-          | null;
-
-        if (web3ClientRes.ok && web3ClientData?.success) {
+        const relayResult = await submitViaWeb3Forms(apiData.accessKey);
+        if (relayResult.ok) {
           setStatus("success");
           setFormData({ name: "", email: "", message: "" });
           return;
         }
 
         setStatusMessage(
-          web3ClientData?.message ||
+          relayResult.message ||
             "Could not reach email relay. You can still send via your email app below.",
         );
         setStatus("fallback");
