@@ -120,7 +120,7 @@ export function CinematicHero() {
             </a>
             <a
               className="button cine-btn-ghost"
-              href="/vishnu-vardhan-reddy-resume.pdf"
+              href="https://drive.google.com/file/d/1fd66DRlcBzw4_YNRjNiXyxZ8ahVcm0HY/view?usp=drive_link"
               target="_blank"
               rel="noopener noreferrer"
             >
