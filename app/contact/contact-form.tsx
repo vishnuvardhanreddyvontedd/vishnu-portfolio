@@ -56,9 +56,44 @@ export function ContactForm() {
 
       const apiData = (await apiRes.json()) as {
         ok?: boolean;
+        useWeb3FormsClient?: boolean;
+        accessKey?: string;
         fallbackMailto?: boolean;
         error?: string;
       };
+
+      if (apiRes.ok && apiData.ok && apiData.useWeb3FormsClient && apiData.accessKey) {
+        const payload = new FormData();
+        payload.append("access_key", apiData.accessKey);
+        payload.append("name", formData.name.trim());
+        payload.append("email", formData.email.trim());
+        payload.append("message", formData.message.trim());
+        payload.append("subject", `Portfolio Inquiry from ${formData.name.trim()}`);
+        payload.append("from_name", `${formData.name.trim()} (Portfolio)`);
+        payload.append("replyto", formData.email.trim());
+
+        const web3ClientRes = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          body: payload,
+        });
+
+        const web3ClientData = (await web3ClientRes.json().catch(() => null)) as
+          | { success?: boolean; message?: string }
+          | null;
+
+        if (web3ClientRes.ok && web3ClientData?.success) {
+          setStatus("success");
+          setFormData({ name: "", email: "", message: "" });
+          return;
+        }
+
+        setStatusMessage(
+          web3ClientData?.message ||
+            "Could not reach email relay. You can still send via your email app below.",
+        );
+        setStatus("fallback");
+        return;
+      }
 
       if (apiRes.ok && apiData.ok) {
         setStatus("success");

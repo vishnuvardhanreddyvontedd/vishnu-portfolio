@@ -99,7 +99,13 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ ok: true, provider: "web3forms" });
         }
       }
-      console.error("Web3Forms delivery failed:", web3Res.status, await web3Res.text());
+
+      // Web3Forms Free blocks server-side calls behind Cloudflare (403); hand off to browser fetch
+      return NextResponse.json({
+        ok: true,
+        useWeb3FormsClient: true,
+        accessKey: web3FormsKey,
+      });
     }
 
     return NextResponse.json(
