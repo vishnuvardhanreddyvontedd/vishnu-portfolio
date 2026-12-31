@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 
 const RECIPIENT_EMAIL = "vishnuvonteddu@gmail.com";
 
@@ -21,7 +22,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Option 1: Send via Resend if configured on Vercel
+    const subject = `Portfolio Inquiry from ${name}`;
+    const textBody = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+
+    // Option 1: Resend API (recommended on Vercel)
     const resendKey = process.env.RESEND_API_KEY?.trim();
     if (resendKey) {
       const resendRes = await fetch("https://api.resend.com/emails", {
@@ -34,52 +38,86 @@ export async function POST(request: NextRequest) {
           from: process.env.RESEND_FROM_EMAIL?.trim() || "Portfolio <onboarding@resend.dev>",
           to: [RECIPIENT_EMAIL],
           reply_to: email,
-          subject: `Portfolio Inquiry from ${name}`,
-          text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+          subject,
+          text: textBody,
         }),
       });
 
       if (resendRes.ok) {
         return NextResponse.json({ ok: true, provider: "resend" });
       }
+      console.error("Resend delivery failed:", resendRes.status, await resendRes.text());
     }
 
-    // Option 2: Forward via FormSubmit Ajax endpoint using site origin
-    const origin =
-      request.headers.get("origin") ||
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      "https://vishnuvardhan-reddy-portfolio.vercel.app";
+    // Option 2: Gmail SMTP via Nodemailer + Google App Password
+    const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.trim();
+    if (gmailAppPassword) {
+      const gmailUser = process.env.GMAIL_USER?.trim() || RECIPIENT_EMAIL;
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: gmailUser,
+          pass: gmailAppPassword.replace(/\s+/g, ""),
+        },
+      });
 
-    const formRes = await fetch(`https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Origin: origin,
-        Referer: `${origin}/contact`,
-      },
-      body: JSON.stringify({
-        name,
-        email,
-        message,
-        _subject: `Portfolio Contact from ${name}`,
-        _replyto: email,
-        _template: "table",
-        _captcha: "false",
-      }),
-    });
+      await transporter.sendMail({
+        from: `"${name} via Portfolio" <${gmailUser}>`,
+        to: RECIPIENT_EMAIL,
+        replyTo: email,
+        subject,
+        text: textBody,
+      });
 
-    if (formRes.ok) {
-      const data = (await formRes.json()) as { success?: string | boolean };
-      if (data.success === true || data.success === "true") {
-        return NextResponse.json({ ok: true, provider: "formsubmit" });
+      return NextResponse.json({ ok: true, provider: "gmail" });
+    }
+
+    // Option 3: Web3Forms API
+    const web3FormsKey =
+      process.env.WEB3FORMS_ACCESS_KEY?.trim() || process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
+    if (web3FormsKey) {
+      const web3Res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: web3FormsKey,
+          name,
+          email,
+          message,
+          subject,
+          from_name: `${name} (Portfolio)`,
+          replyto: email,
+        }),
+      });
+
+      if (web3Res.ok) {
+        const data = (await web3Res.json()) as { success?: boolean };
+        if (data.success) {
+          return NextResponse.json({ ok: true, provider: "web3forms" });
+        }
       }
+      console.error("Web3Forms delivery failed:", web3Res.status, await web3Res.text());
     }
 
-    return NextResponse.json({ ok: true, useClientFallback: true });
-  } catch {
     return NextResponse.json(
-      { ok: false, error: "Unable to deliver message right now." },
+      {
+        ok: false,
+        fallbackMailto: true,
+        error: "Direct email relay is not configured yet. Use your email app below to send this directly.",
+      },
+      { status: 503 },
+    );
+  } catch (error) {
+    console.error("Contact route error:", error);
+    return NextResponse.json(
+      {
+        ok: false,
+        fallbackMailto: true,
+        error: "Unable to deliver automatically right now. You can still send via your email app below.",
+      },
       { status: 500 },
     );
   }

@@ -3,10 +3,14 @@
 import { useState } from "react";
 import { ArrowUpRight } from "../components/icons";
 
+const CONTACT_EMAIL = "vishnuvonteddu@gmail.com";
+
 export function ContactForm() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "fallback" | "error">("idle");
+  const [statusMessage, setStatusMessage] = useState("");
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
   const validate = () => {
     const newErrors: { [key: string]: string } = {};
@@ -21,10 +25,27 @@ export function ContactForm() {
     return Object.keys(newErrors).length === 0;
   };
 
+  const buildMailtoUrl = () => {
+    const subject = `Portfolio Inquiry from ${formData.name.trim() || "Visitor"}`;
+    const body = `${formData.message.trim()}\n\nFrom: ${formData.name.trim()} (${formData.email.trim()})`;
+    return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      setCopiedEmail(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
     setStatus("submitting");
+    setStatusMessage("");
 
     try {
       const apiRes = await fetch("/api/contact", {
@@ -35,44 +56,52 @@ export function ContactForm() {
 
       const apiData = (await apiRes.json()) as {
         ok?: boolean;
-        useClientFallback?: boolean;
+        fallbackMailto?: boolean;
+        error?: string;
       };
 
-      if (!apiRes.ok || !apiData.ok) {
-        setStatus("error");
+      if (apiRes.ok && apiData.ok) {
+        setStatus("success");
+        setFormData({ name: "", email: "", message: "" });
         return;
       }
 
-      if (apiData.useClientFallback) {
-        const directRes = await fetch("https://formsubmit.co/ajax/vishnuvonteddu@gmail.com", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: formData.name.trim(),
-            email: formData.email.trim(),
-            message: formData.message.trim(),
-            _subject: `Portfolio Contact from ${formData.name.trim()}`,
-            _replyto: formData.email.trim(),
-            _template: "table",
-            _captcha: "false",
-          }),
-        });
-
-        if (!directRes.ok) {
-          setStatus("error");
-          return;
-        }
+      if (apiData.fallbackMailto) {
+        setStatusMessage(
+          apiData.error ||
+            "Direct delivery is temporarily unavailable. Open your email app to send this pre-filled message.",
+        );
+        setStatus("fallback");
+        return;
       }
 
-      setStatus("success");
-      setFormData({ name: "", email: "", message: "" });
-    } catch {
+      setStatusMessage(apiData.error || "Something went wrong. Please try again.");
       setStatus("error");
+    } catch {
+      setStatusMessage("Network error while sending. You can send directly via your email app below.");
+      setStatus("fallback");
     }
   };
+
+  if (status === "fallback") {
+    return (
+      <div className="form-success-state" style={{ textAlign: "left" }}>
+        <h3 style={{ marginBottom: "8px" }}>Send directly via your email app</h3>
+        <p style={{ margin: "0 0 18px", maxWidth: "none" }}>{statusMessage}</p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+          <a href={buildMailtoUrl()} className="button button-primary">
+            Open in Email App <ArrowUpRight />
+          </a>
+          <button type="button" onClick={handleCopyEmail} className="button button-quiet">
+            {copiedEmail ? "Copied vishnuvonteddu@gmail.com" : "Copy Email Address"}
+          </button>
+          <button type="button" onClick={() => setStatus("idle")} className="button button-quiet">
+            Edit Message
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (status === "success") {
     return (
@@ -146,7 +175,7 @@ export function ContactForm() {
 
       {status === "error" && (
         <span className="error-text" style={{ textAlign: "center" }}>
-          Something went wrong. Please try again.
+          {statusMessage || "Something went wrong. Please try again."}
         </span>
       )}
 
