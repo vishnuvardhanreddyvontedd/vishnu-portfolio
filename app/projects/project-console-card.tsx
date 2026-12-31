@@ -9,6 +9,8 @@ interface ProjectType {
   description: string;
   tech: string[];
   features: string[];
+  liveUrl?: string;
+  repoUrl?: string;
   color: string;
 }
 
@@ -23,6 +25,25 @@ export function ProjectConsoleCard({ project, index }: ProjectConsoleCardProps) 
   // Custom architecture structures for each project
   const renderArchitecture = () => {
     switch (project.title) {
+      case "NxtStep":
+        return (
+          <div className="arch-flow-grid">
+            <div className="arch-node">
+              Next.js 16 + Expo App
+              <strong>Monorepo Clients</strong>
+            </div>
+            <div className="arch-arrow">→</div>
+            <div className="arch-node">
+              Gemini AI + Zod Guard
+              <strong>Server Route API</strong>
+            </div>
+            <div className="arch-arrow">→</div>
+            <div className="arch-node">
+              Supabase RLS &amp; Realtime
+              <strong>PostgreSQL Sync</strong>
+            </div>
+          </div>
+        );
       case "Campout":
         return (
           <div className="arch-flow-grid">
@@ -154,6 +175,30 @@ export function ProjectConsoleCard({ project, index }: ProjectConsoleCardProps) 
                 </span>
               ))}
             </div>
+            {(project.liveUrl || project.repoUrl) && (
+              <div className="button-row" style={{ marginTop: "20px" }}>
+                {project.liveUrl && (
+                  <a
+                    className="button button-primary"
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Live Web App ↗
+                  </a>
+                )}
+                {project.repoUrl && (
+                  <a
+                    className="button button-quiet"
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub Repo ↗
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         )}
 

@@ -174,9 +174,9 @@ export function Terminal() {
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
               {[
-                { title: "Frontend & Mobile", items: ["Flutter", "Dart", "React", "Next.js", "TypeScript", "Tailwind CSS"], color: "#38bdf8" },
-                { title: "Backend & Services", items: ["Node.js", "Express.js", "Firebase Auth/DB/Storage", "Supabase", "Prisma ORM", "REST APIs"], color: "#a78bfa" },
-                { title: "Databases & Security", items: ["PostgreSQL", "MySQL", "RBAC", "Session Tokens", "SHA-256"], color: "#34d399" },
+                { title: "Frontend & Mobile", items: ["Next.js", "React", "React Native", "Expo", "Flutter", "Dart", "TypeScript", "Tailwind CSS"], color: "#38bdf8" },
+                { title: "Backend, AI & Services", items: ["Node.js", "Express.js", "Supabase", "Firebase", "Prisma ORM", "Gemini AI", "Zod", "REST APIs"], color: "#a78bfa" },
+                { title: "Databases & Security", items: ["PostgreSQL", "MySQL", "RLS Policies", "RBAC", "SHA-256"], color: "#34d399" },
               ].map((grp) => (
                 <div key={grp.title}>
                   <div style={{ color: grp.color, fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>
@@ -202,9 +202,9 @@ export function Terminal() {
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               {[
-                { id: "1", name: "Campout", desc: "Outdoor booking with conflict-safe lock & maps." },
-                { id: "2", name: "GateFlow", desc: "Visitor pass with multi-tenant RBAC & policies." },
-                { id: "3", name: "TechTrack", desc: "Gamified learning tracker with real-time sync." },
+                { id: "1", name: "NxtStep", desc: "AI career roadmap & focus platform (Next.js + Expo + Supabase)." },
+                { id: "2", name: "Campout", desc: "Outdoor booking with conflict-safe lock & maps." },
+                { id: "3", name: "GateFlow", desc: "Visitor pass with multi-tenant RBAC & policies." },
                 { id: "4", name: "College Management", desc: "Database schema panel with Power BI analytics." },
               ].map((proj) => (
                 <div key={proj.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#1c1c22", padding: "8px", borderRadius: "6px", border: "1px solid #2d2d34" }}>

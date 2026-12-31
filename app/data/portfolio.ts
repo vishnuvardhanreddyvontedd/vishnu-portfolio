@@ -1,16 +1,31 @@
 export const skills = [
-  "Next.js", "React", "TypeScript", "Flutter", "Dart", "JavaScript",
-  "Tailwind CSS", "Node.js", "Express.js", "Firebase", "Supabase",
-  "Prisma ORM", "PostgreSQL", "MySQL", "REST APIs", "Git", "Responsive Design",
+  "Next.js", "React", "React Native", "Expo", "TypeScript", "Flutter", "Dart", "JavaScript",
+  "Tailwind CSS", "Node.js", "Express.js", "PostgreSQL", "Supabase", "Firebase",
+  "Prisma ORM", "Gemini AI", "Zod", "MySQL", "REST APIs", "Git", "Responsive Design",
 ];
 
 export const skillGroups = [
-  { title: "Mobile & frontend", items: ["Flutter", "Dart", "React.js", "Next.js", "TypeScript", "JavaScript (ES6+)", "HTML5", "CSS3", "Tailwind CSS"] },
-  { title: "Backend & data", items: ["Node.js", "Express.js", "Firebase", "Supabase", "Prisma ORM", "REST APIs", "PostgreSQL", "MySQL"] },
-  { title: "Architecture & practice", items: ["Role-Based Access Control", "Responsive Web Design", "Git & GitHub", "VS Code", "Chrome DevTools", "Testing & QA"] },
+  { title: "Mobile & frontend", items: ["Next.js", "React.js", "React Native", "Expo", "Flutter", "Dart", "TypeScript", "JavaScript (ES6+)", "HTML5", "CSS3", "Tailwind CSS"] },
+  { title: "Backend, AI & data", items: ["Node.js", "Express.js", "Supabase", "PostgreSQL", "Firebase", "Prisma ORM", "Gemini AI", "Zod", "REST APIs", "MySQL"] },
+  { title: "Architecture & practice", items: ["Role-Based Access Control", "Row-Level Security", "Responsive Web Design", "Git & GitHub", "Vercel", "Testing & QA"] },
 ];
 
 export const projects = [
+  {
+    title: "NxtStep",
+    type: "AI career roadmap & productivity platform",
+    shortDescription: "Cross-platform Next.js & Expo app turning career goals into AI roadmaps, focus sessions, and daily synced steps.",
+    description: "A full-stack monorepo platform pairing a Next.js web workspace and Expo React Native Android app with Gemini AI roadmap planning, focus timers, and real-time Supabase sync.",
+    tech: ["Next.js", "React Native (Expo)", "TypeScript", "Supabase", "PostgreSQL", "Gemini AI"],
+    features: [
+      "Structured Gemini AI roadmap generator with phase review, subtask tracking, difficulty-weighted XP, and adaptive schedule re-balancing",
+      "Goal-aware AI Mentor with one-click task creation and persistent Postgres RPC rate limiting",
+      "Built-in Pomodoro focus timer, Bento progress analytics, mobile daily reminders, and EAS OTA updates",
+    ],
+    liveUrl: "https://nxtstep-web.vercel.app/",
+    repoUrl: "https://github.com/vishnuvardhanreddyvontedd/nxtstep",
+    color: "gold",
+  },
   {
     title: "Campout",
     type: "Outdoor booking platform",
@@ -28,15 +43,6 @@ export const projects = [
     tech: ["Next.js", "Prisma", "Supabase", "PostgreSQL"],
     features: ["Dynamic role-based interfaces for Admin, Staff, Student, and Security", "SHA-256 session tokens and organization-scoped signup", "Real-time staff approvals, smart passes, and complete pass history"],
     color: "red",
-  },
-  {
-    title: "TechTrack",
-    type: "Gamified learning platform",
-    shortDescription: "A learning experience that turns progress into an engaging roadmap of levels and rewards.",
-    description: "A mobile-first learning platform designed around momentum, visibility, and rewarding progress.",
-    tech: ["Flutter", "Dart", "Firebase", "Firestore"],
-    features: ["Roadmap-driven learning paths with level unlocking", "XP and badge reward systems", "Real-time progress synchronization with Firestore"],
-    color: "gold",
   },
   {
     title: "College Management",
